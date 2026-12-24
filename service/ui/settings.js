@@ -4,14 +4,14 @@ imports.gi.versions.Gtk = '3.0';
 const { Gtk } = imports.gi;
 
 const PLUGINS = [
-    { id: 'share', label: 'File Sharing (Send & Receive)' },
-    { id: 'clipboard', label: 'Two-Way Clipboard Sync' },
-    { id: 'notification', label: 'Phone Notifications' },
-    { id: 'mpris', label: 'Media Control (MPRIS)' },
-    { id: 'mousepad', label: 'Remote Input (Touchpad & Keyboard)' },
-    { id: 'sftp', label: 'Browse Phone Files (SFTP)' },
-    { id: 'sms', label: 'SMS & Calls' },
-    { id: 'runcommand', label: 'Run Commands' },
+    { id: 'share', icon: 'document-send-symbolic', label: 'File Sharing', desc: 'Send and receive files and URLs' },
+    { id: 'clipboard', icon: 'edit-paste-symbolic', label: 'Clipboard Sync', desc: 'Two-way clipboard sync with your phone' },
+    { id: 'notification', icon: 'preferences-desktop-notifications-symbolic', label: 'Phone Notifications', desc: 'Mirror phone notifications with dismiss sync' },
+    { id: 'mpris', icon: 'audio-x-generic-symbolic', label: 'Media Control', desc: 'Control desktop media players from your phone' },
+    { id: 'mousepad', icon: 'input-touchpad-symbolic', label: 'Remote Input', desc: 'Use your phone as a touchpad and keyboard' },
+    { id: 'sftp', icon: 'folder-remote-symbolic', label: 'Browse Phone Files', desc: 'Mount phone storage via SFTP in Nemo' },
+    { id: 'sms', icon: 'mail-unread-symbolic', label: 'SMS & Calls', desc: 'Incoming call alerts and SMS messaging window' },
+    { id: 'runcommand', icon: 'utilities-terminal-symbolic', label: 'Run Commands', desc: 'Trigger custom Cinnamon commands from your phone' },
 ];
 
 var SettingsWindow = class SettingsWindow {
@@ -31,8 +31,8 @@ var SettingsWindow = class SettingsWindow {
 
         const win = new Gtk.Window({
             title: 'Cinnamon Connect Settings',
-            default_width: 520,
-            default_height: 440,
+            default_width: 560,
+            default_height: 540,
         });
         win.connect('destroy', () => {
             this._window = null;
@@ -69,19 +69,72 @@ var SettingsWindow = class SettingsWindow {
 
         box.pack_start(new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL }), false, false, 4);
 
-        const header = new Gtk.Label({ label: 'Enabled Plugins:', xalign: 0 });
+        const header = new Gtk.Label({ xalign: 0 });
+        header.set_markup('<b>Enabled Plugins</b>');
         box.pack_start(header, false, false, 0);
 
+        const scroll = new Gtk.ScrolledWindow({
+            hscrollbar_policy: Gtk.PolicyType.NEVER,
+            vscrollbar_policy: Gtk.PolicyType.AUTOMATIC,
+            shadow_type: Gtk.ShadowType.IN,
+        });
+
+        const listBox = new Gtk.ListBox({
+            selection_mode: Gtk.SelectionMode.NONE,
+        });
+        listBox.set_header_func((row, before) => {
+            if (before && !row.get_header()) {
+                row.set_header(new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL }));
+            }
+        });
+
         for (const p of PLUGINS) {
-            const check = new Gtk.CheckButton({
-                label: p.label,
+            const listRow = new Gtk.ListBoxRow({ activatable: false });
+            const row = new Gtk.Box({
+                orientation: Gtk.Orientation.HORIZONTAL,
+                spacing: 12,
+                margin_top: 8,
+                margin_bottom: 8,
+                margin_start: 12,
+                margin_end: 12,
+            });
+
+            const icon = new Gtk.Image({
+                icon_name: p.icon,
+                pixel_size: 20,
+                valign: Gtk.Align.CENTER,
+            });
+
+            const textBox = new Gtk.Box({
+                orientation: Gtk.Orientation.VERTICAL,
+                spacing: 2,
+                valign: Gtk.Align.CENTER,
+            });
+            const title = new Gtk.Label({ xalign: 0 });
+            title.set_markup(`<b>${p.label}</b>`);
+            const subtitle = new Gtk.Label({ label: p.desc, xalign: 0 });
+            subtitle.get_style_context().add_class('dim-label');
+            textBox.pack_start(title, false, false, 0);
+            textBox.pack_start(subtitle, false, false, 0);
+
+            const toggle = new Gtk.Switch({
                 active: this._config.isPluginEnabled(p.id),
+                valign: Gtk.Align.CENTER,
             });
-            check.connect('toggled', () => {
-                this._config.setPluginEnabled(p.id, check.get_active());
+            toggle.connect('state-set', (_sw, state) => {
+                this._config.setPluginEnabled(p.id, state);
+                return false;
             });
-            box.pack_start(check, false, false, 0);
+
+            row.pack_start(icon, false, false, 0);
+            row.pack_start(textBox, true, true, 0);
+            row.pack_end(toggle, false, false, 0);
+            listRow.add(row);
+            listBox.add(listRow);
         }
+
+        scroll.add(listBox);
+        box.pack_start(scroll, true, true, 0);
 
         return box;
     }
