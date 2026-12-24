@@ -2,6 +2,7 @@
     "uuid": "cinnamon-connect@local",
     "name": "Cinnamon Connect",
     "description": "KDE Connect protocol integration for Cinnamon",
+    "version": "1.0.0",
     "icon": "phone-symbolic",
     "max-instances": 1
 }
