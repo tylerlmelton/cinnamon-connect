@@ -161,11 +161,11 @@ var Device = class Device {
 
         if (this._paired) {
             this.sendPacket(Packet.createPacket('kdeconnect.battery.request', { request: true }));
-            this._clipboardPlugin.onConnected();
-            this._notificationPlugin.onConnected();
-            this._mprisPlugin.onConnected();
-            this._mousepadPlugin.onConnected();
-            this._runCommandPlugin.onConnected();
+            if (this._isEnabled('clipboard')) this._clipboardPlugin.onConnected();
+            if (this._isEnabled('notification')) this._notificationPlugin.onConnected();
+            if (this._isEnabled('mpris')) this._mprisPlugin.onConnected();
+            if (this._isEnabled('mousepad')) this._mousepadPlugin.onConnected();
+            if (this._isEnabled('runcommand')) this._runCommandPlugin.onConnected();
         }
 
         this._readNextPacket();
@@ -256,6 +256,10 @@ var Device = class Device {
         if (this._runCommandPlugin) {
             this._runCommandPlugin.sendCommandList();
         }
+    }
+
+    isPluginEnabled(pluginId) {
+        return this._isEnabled(pluginId);
     }
 
     _isEnabled(pluginId) {
@@ -360,11 +364,11 @@ var Device = class Device {
         this.setPaired(true);
         log(`[${this._name}] Paired successfully!`);
         this.sendPacket(Packet.createPacket('kdeconnect.battery.request', { request: true }));
-        this._clipboardPlugin.onConnected();
-        this._notificationPlugin.onConnected();
-        this._mprisPlugin.onConnected();
-        this._mousepadPlugin.onConnected();
-        this._runCommandPlugin.onConnected();
+        if (this._isEnabled('clipboard')) this._clipboardPlugin.onConnected();
+        if (this._isEnabled('notification')) this._notificationPlugin.onConnected();
+        if (this._isEnabled('mpris')) this._mprisPlugin.onConnected();
+        if (this._isEnabled('mousepad')) this._mousepadPlugin.onConnected();
+        if (this._isEnabled('runcommand')) this._runCommandPlugin.onConnected();
     }
 
     _handlePairPacket(body) {

@@ -208,22 +208,34 @@ var LanBackend = class LanBackend {
         });
         this._udpSource.attach(null);
 
-        this.broadcastIdentity();
+        this.broadcastIdentity(true);
         this._broadcastTimerId = GLib.timeout_add_seconds(
             GLib.PRIORITY_DEFAULT,
             BROADCAST_INTERVAL_SEC,
             () => {
-                this.broadcastIdentity();
+                this.broadcastIdentity(false);
                 return GLib.SOURCE_CONTINUE;
             }
         );
     }
 
-    broadcastIdentity() {
+    broadcastIdentity(forceBroadcast = false) {
         if (!this._udpSocket) {
             return;
         }
         try {
+            const trustedEntries = Object.entries(this._config.getTrustedDevices());
+            const offlineTrusted = trustedEntries.filter(([id]) => {
+                const dev = this._devices.get(id);
+                return !dev || !dev.Connected;
+            });
+
+            // Avoid spamming UDP broadcasts when all paired devices are already connected;
+            // doing so causes KDE Connect on Android to repeatedly open new TCP connections.
+            if (!forceBroadcast && trustedEntries.length > 0 && offlineTrusted.length === 0) {
+                return;
+            }
+
             const packet = Packet.createIdentityPacket(this._config, this._tcpPort);
             const data = ByteArray.fromString(Packet.serializePacket(packet));
 
@@ -232,10 +244,8 @@ var LanBackend = class LanBackend {
             this._udpSocket.send_to(dest, data, null);
 
             // 2. Direct unicast to any offline paired devices (wakes Android reliably)
-            const trusted = this._config.getTrustedDevices();
-            for (const [id, info] of Object.entries(trusted)) {
-                const dev = this._devices.get(id);
-                if (info.lastIp && (!dev || !dev.Connected)) {
+            for (const [, info] of offlineTrusted) {
+                if (info.lastIp) {
                     try {
                         const uniDest = Gio.InetSocketAddress.new_from_string(info.lastIp, UDP_PORT);
                         this._udpSocket.send_to(uniDest, data, null);
