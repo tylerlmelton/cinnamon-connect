@@ -17,7 +17,7 @@ mkdir -p "${DIST_DIR}"
 mkdir -p "${STAGE_DIR}/DEBIAN"
 mkdir -p "${STAGE_DIR}/usr/share/cinnamon-connect"
 mkdir -p "${STAGE_DIR}/usr/bin"
-mkdir -p "${STAGE_DIR}/usr/share/cinnamon/applets/cinnamon-connect@local"
+mkdir -p "${STAGE_DIR}/usr/share/cinnamon/applets/cinnamon-connect@tylerlmelton"
 mkdir -p "${STAGE_DIR}/usr/share/nemo/actions"
 mkdir -p "${STAGE_DIR}/usr/share/dbus-1/services"
 mkdir -p "${STAGE_DIR}/usr/lib/systemd/user"
@@ -32,8 +32,8 @@ cp "${ROOT_DIR}/scripts/send-to-device.js" "${STAGE_DIR}/usr/bin/cinnamon-connec
 chmod 0755 "${STAGE_DIR}/usr/bin/cinnamon-connect-send"
 
 # 3. Cinnamon Applet
-cp -r "${ROOT_DIR}/applet/cinnamon-connect@local/." \
-    "${STAGE_DIR}/usr/share/cinnamon/applets/cinnamon-connect@local/"
+cp -r "${ROOT_DIR}/applet/cinnamon-connect@tylerlmelton/." \
+    "${STAGE_DIR}/usr/share/cinnamon/applets/cinnamon-connect@tylerlmelton/"
 
 # 4. Nemo right-click action
 sed "s|@SEND_SCRIPT@|/usr/bin/cinnamon-connect-send|g" \

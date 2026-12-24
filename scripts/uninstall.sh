@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APPLET_DEST="${HOME}/.local/share/cinnamon/applets/cinnamon-connect@local"
+APPLET_DEST="${HOME}/.local/share/cinnamon/applets/cinnamon-connect@tylerlmelton"
 DBUS_SERVICE="${HOME}/.local/share/dbus-1/services/org.cinnamon.Connect.service"
 NEMO_ACTION="${HOME}/.local/share/nemo/actions/cinnamon-connect-send.nemo_action"
 SYSTEMD_UNIT="${HOME}/.config/systemd/user/cinnamon-connect.service"

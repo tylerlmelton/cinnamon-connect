@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APPLET_UUID="cinnamon-connect@local"
+APPLET_UUID="cinnamon-connect@tylerlmelton"
 APPLET_DEST="${HOME}/.local/share/cinnamon/applets/${APPLET_UUID}"
 DBUS_DIR="${HOME}/.local/share/dbus-1/services"
 NEMO_ACTIONS_DIR="${HOME}/.local/share/nemo/actions"

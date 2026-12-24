@@ -5,7 +5,7 @@ A native, GSConnect-style **KDE Connect** implementation for the **Cinnamon** de
 ## Architecture
 
 - **`service/`** — Standalone background daemon (`org.cinnamon.Connect`) handling UDP discovery, TLS encryption, TOFU certificate pairing, and all KDE Connect plugins outside the Cinnamon compositor process.
-- **`applet/cinnamon-connect@local/`** — Lightweight Cinnamon panel applet talking to the daemon over D-Bus.
+- **`applet/cinnamon-connect@tylerlmelton/`** — Lightweight Cinnamon panel applet talking to the daemon over D-Bus.
 - **`data/` & `scripts/`** — D-Bus activation, `systemd --user` unit, XDG autostart, and Nemo right-click integration.
 
 ## Features
