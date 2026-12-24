@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.cinnamon.Connect
+Exec=@DAEMON_PATH@

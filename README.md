@@ -1,0 +1,62 @@
+# Cinnamon Connect
+
+A native, GSConnect-style **KDE Connect** implementation for the **Cinnamon** desktop, built with **CJS** (Cinnamon JavaScript), **GLib/GIO**, **GTK3**, and **D-Bus**.
+
+## Architecture
+
+- **`service/`** — Standalone background daemon (`org.cinnamon.Connect`) handling UDP discovery, TLS encryption, TOFU certificate pairing, and all KDE Connect plugins outside the Cinnamon compositor process.
+- **`applet/cinnamon-connect@local/`** — Lightweight Cinnamon panel applet talking to the daemon over D-Bus.
+- **`data/` & `scripts/`** — D-Bus activation, `systemd --user` unit, XDG autostart, and Nemo right-click integration.
+
+## Features
+
+- **Discovery & TLS Pairing** — UDP port `1716` + TCP/TLS (`1716–1764`) with self-signed X.509 certificate pinning, interactive GTK3 pairing approval, and unicast auto-reconnect.
+- **Ping & Find My Phone** — Send/receive pings and ring your phone from the panel.
+- **Battery Status** — Live battery percentage and charging indicator in the applet.
+- **Two-Way File Sharing + Nemo Action** — Right-click any file in Nemo → **Send to Phone (Cinnamon Connect)**, or share files from your phone straight into `~/Downloads`.
+- **Two-Way Clipboard Sync** — Syncs clipboard text between Cinnamon and your phone.
+- **Phone Notifications** — Mirrors phone notifications natively in Cinnamon with two-way dismiss sync.
+- **Media Control (MPRIS)** — Control desktop media players (browsers, Spotify, VLC, etc.) from your phone.
+- **Remote Input** — Use your phone as a wireless touchpad and keyboard (`xdotool`).
+- **Browse Phone Files (SFTP)** — Mounts your phone's storage via GVfs and opens it directly in Nemo.
+- **SMS & Calls** — Incoming call/SMS notifications and a GTK3 messaging window.
+- **Run Commands** — Trigger custom Cinnamon commands (Lock Screen, Suspend, Toggle Mute, Screenshot, or your own) from your phone.
+- **Settings UI** — Native GTK3 window to change Device Name, toggle plugins, and manage Run Commands.
+
+## Requirements
+
+- Cinnamon desktop (`cjs`, `nemo`)
+- `openssl` (auto-generates your device's TLS certificate on first run)
+- `xdotool` (for Remote Input / Touchpad)
+- `zenity` (optional, for the applet's **Send File…** file picker)
+
+### Firewall Note
+Allow **UDP and TCP ports `1716–1764`** on your local network (if using UFW, Firewalld, or Safing Portmaster, allow incoming/LAN connections for `cjs`). Stop `kdeconnectd` or `valent` if another KDE Connect daemon is already using port `1716`.
+
+## Install
+
+```bash
+git clone <your-repo-url> cinnamon-connect
+cd cinnamon-connect
+./scripts/install-dev.sh
+```
+
+Then add **Cinnamon Connect** to your panel via **System Settings → Applets**.
+
+## Uninstall
+
+```bash
+./scripts/uninstall.sh
+```
+
+## Useful Commands
+
+```bash
+systemctl --user status cinnamon-connect
+systemctl --user restart cinnamon-connect
+journalctl --user -u cinnamon-connect -f
+```
+
+## License
+
+[MIT](LICENSE)

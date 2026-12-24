@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Cinnamon Connect
+Comment=KDE Connect daemon for Cinnamon
+Exec=@DAEMON_PATH@
+Icon=phone-symbolic
+Terminal=false
+Categories=Network;Utility;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3

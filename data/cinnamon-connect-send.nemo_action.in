@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=Send to Phone (Cinnamon Connect)
+Comment=Send selected file(s) to your paired phone via Cinnamon Connect
+Exec=@SEND_SCRIPT@ %F
+Icon-Name=phone-symbolic
+Selection=notnone
+Extensions=nodirs;
+Quote=double
