@@ -19,9 +19,20 @@ class CinnamonConnectApplet extends Applet.IconApplet {
 
         this.menuManager = new PopupMenu.PopupMenuManager(this);
         this.menu = new Applet.AppletPopupMenu(this, orientation);
+        this.menu.box.set_style('min-width: 260px;');
         this.menuManager.addMenu(this.menu);
 
         this._subIds = [];
+        this._lastStateKey = null;
+        this._pendingObjects = null;
+
+        this.menu.connect('open-state-changed', (_menu, isOpen) => {
+            if (!isOpen && this._pendingObjects !== null) {
+                const pending = this._pendingObjects;
+                this._pendingObjects = null;
+                this._rebuildMenu(pending, true);
+            }
+        });
 
         this._renderEmptyState('Connecting to Cinnamon Connect daemon...');
         this._subscribeSignals();
@@ -29,8 +40,10 @@ class CinnamonConnectApplet extends Applet.IconApplet {
     }
 
     on_applet_clicked() {
-        this._refreshDevices();
         this.menu.toggle();
+        if (!this.menu.isOpen) {
+            this._refreshDevices();
+        }
     }
 
     _subscribeSignals() {
@@ -149,15 +162,35 @@ class CinnamonConnectApplet extends Applet.IconApplet {
         return props[key] !== undefined ? props[key].deep_unpack() : fallback;
     }
 
-    _rebuildMenu(objects) {
-        this.menu.removeAll();
-
+    _rebuildMenu(objects, force = false) {
         const devices = [];
         for (const [objPath, ifaces] of Object.entries(objects || {})) {
             if (ifaces[DEVICE_IFACE]) {
-                devices.push({ objPath, props: ifaces[DEVICE_IFACE] });
+                const props = ifaces[DEVICE_IFACE];
+                devices.push({
+                    objPath,
+                    name: this._unpack(props, 'Name', 'Unknown Device'),
+                    connected: this._unpack(props, 'Connected', false),
+                    paired: this._unpack(props, 'Paired', false),
+                    charge: this._unpack(props, 'BatteryCharge', -1),
+                    charging: this._unpack(props, 'BatteryCharging', false),
+                });
             }
         }
+
+        const stateKey = JSON.stringify(devices);
+        if (!force && stateKey === this._lastStateKey) {
+            return;
+        }
+
+        // Never destroy/rebuild menu items while the user has the popup open
+        if (!force && this.menu.isOpen) {
+            this._pendingObjects = objects;
+            return;
+        }
+
+        this._lastStateKey = stateKey;
+        this.menu.removeAll();
 
         if (devices.length === 0) {
             this._renderEmptyState('No devices found');
@@ -168,12 +201,7 @@ class CinnamonConnectApplet extends Applet.IconApplet {
 
         this.set_applet_tooltip(`Cinnamon Connect (${devices.length} device${devices.length === 1 ? '' : 's'})`);
 
-        for (const { objPath, props } of devices) {
-            const name = this._unpack(props, 'Name', 'Unknown Device');
-            const connected = this._unpack(props, 'Connected', false);
-            const paired = this._unpack(props, 'Paired', false);
-            const charge = this._unpack(props, 'BatteryCharge', -1);
-            const charging = this._unpack(props, 'BatteryCharging', false);
+        for (const { objPath, name, connected, paired, charge, charging } of devices) {
 
             let label = name;
             if (connected && charge >= 0) {

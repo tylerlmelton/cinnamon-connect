@@ -36,10 +36,10 @@ Allow **UDP and TCP ports `1716–1764`** on your local network (if using UFW, F
 ## Install
 
 ### Option 1: `.deb` Package (Recommended)
-Download `cinnamon-connect_1.0.0_all.deb` from the [Releases](https://github.com/tylerlmelton/cinnamon-connect/releases) page and install it:
+Download `cinnamon-connect_1.0.1_all.deb` from the [Releases](https://github.com/tylerlmelton/cinnamon-connect/releases) page and install it:
 
 ```bash
-sudo apt install ./cinnamon-connect_1.0.0_all.deb
+sudo apt install ./cinnamon-connect_1.0.1_all.deb
 ```
 
 ### Option 2: From Source (Dev Install)
