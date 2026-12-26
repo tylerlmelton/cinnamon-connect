@@ -157,7 +157,7 @@ var MprisPlugin = class MprisPlugin {
     }
 
     _sendPlayerList() {
-        if (!this._device.Connected || !this._device.Paired) {
+        if (!this._device.Connected || !this._device.Paired || !this._device.isPluginEnabled('mpris')) {
             return;
         }
         const playerList = Array.from(this._players.values()).map(p => p.identity);
@@ -175,7 +175,7 @@ var MprisPlugin = class MprisPlugin {
     }
 
     _sendPlayerState(entry) {
-        if (!this._device.Connected || !this._device.Paired) {
+        if (!this._device.Connected || !this._device.Paired || !this._device.isPluginEnabled('mpris')) {
             return;
         }
         const p = entry.playerProxy;

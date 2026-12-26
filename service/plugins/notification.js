@@ -99,7 +99,9 @@ var NotificationPlugin = class NotificationPlugin {
         this._phoneToDesktop.delete(phoneId);
 
         // reason === 2 means explicitly dismissed by the user (not expired)
-        if (reason === 2 && entry && entry.clearable && this._device.Connected && this._device.Paired) {
+        if (reason === 2 && entry && entry.clearable &&
+            this._device.Connected && this._device.Paired &&
+            this._device.isPluginEnabled('notification')) {
             log(`[${this._device.Name}] Dismissing phone notification ${phoneId}`);
             this._device.sendPacket(
                 Packet.createPacket('kdeconnect.notification.request', { cancel: phoneId })

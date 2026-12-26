@@ -44,14 +44,25 @@ class CinnamonConnectDaemon {
         });
         this._objectManager.set_connection(connection);
 
-        this._settingsWindow = new SettingsWindow(this._config, () => {
-            for (const dev of this._devices) {
-                dev.refreshCommands();
+        this._settingsWindow = new SettingsWindow(
+            this._config,
+            () => {
+                for (const dev of this._devices) {
+                    dev.refreshCommands();
+                }
+            },
+            (deviceId, pluginId) => {
+                for (const dev of this._devices) {
+                    if (!deviceId || dev.Id === deviceId) {
+                        dev.onPluginChanged(pluginId);
+                    }
+                }
             }
-        });
+        );
 
         this._serviceImpl = Gio.DBusExportedObject.wrapJSObject(DBus.SERVICE_IFACE_XML, {
             OpenSettings: () => this._settingsWindow.open(),
+            OpenDeviceSettings: (deviceId) => this._settingsWindow.open(deviceId),
         });
         this._serviceImpl.export(connection, DBus.OBJECT_PATH);
 

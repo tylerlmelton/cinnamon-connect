@@ -140,6 +140,21 @@ class CinnamonConnectApplet extends Applet.IconApplet {
         menu.addMenuItem(item);
     }
 
+    _openDeviceSettings(deviceId) {
+        Gio.DBus.session.call(
+            BUS_NAME,
+            OBJECT_PATH,
+            'org.cinnamon.Connect.Service',
+            'OpenDeviceSettings',
+            new GLib.Variant('(s)', [deviceId]),
+            null,
+            Gio.DBusCallFlags.NONE,
+            -1,
+            null,
+            null
+        );
+    }
+
     _appendSettingsItem() {
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._addIconAction(this.menu, 'Settings…', 'preferences-system-symbolic', () => {
@@ -169,6 +184,7 @@ class CinnamonConnectApplet extends Applet.IconApplet {
                 const props = ifaces[DEVICE_IFACE];
                 devices.push({
                     objPath,
+                    id: this._unpack(props, 'Id', ''),
                     name: this._unpack(props, 'Name', 'Unknown Device'),
                     connected: this._unpack(props, 'Connected', false),
                     paired: this._unpack(props, 'Paired', false),
@@ -201,7 +217,7 @@ class CinnamonConnectApplet extends Applet.IconApplet {
 
         this.set_applet_tooltip(`Cinnamon Connect (${devices.length} device${devices.length === 1 ? '' : 's'})`);
 
-        for (const { objPath, name, connected, paired, charge, charging } of devices) {
+        for (const { objPath, id, name, connected, paired, charge, charging } of devices) {
 
             let label = name;
             if (connected && charge >= 0) {
@@ -252,6 +268,11 @@ class CinnamonConnectApplet extends Applet.IconApplet {
                 });
 
                 subMenu.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+                if (id) {
+                    this._addIconAction(subMenu.menu, 'Plugin Settings…', 'preferences-system-symbolic', () => {
+                        this._openDeviceSettings(id);
+                    });
+                }
                 this._addIconAction(subMenu.menu, 'Unpair', 'edit-delete-symbolic', () => {
                     this._callDeviceMethod(objPath, 'Unpair');
                 });
@@ -261,6 +282,12 @@ class CinnamonConnectApplet extends Applet.IconApplet {
                 });
             } else {
                 subMenu.menu.addMenuItem(new PopupMenu.PopupMenuItem('Device is offline', { reactive: false }));
+                if (paired && id) {
+                    subMenu.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+                    this._addIconAction(subMenu.menu, 'Plugin Settings…', 'preferences-system-symbolic', () => {
+                        this._openDeviceSettings(id);
+                    });
+                }
             }
 
             this.menu.addMenuItem(subMenu);

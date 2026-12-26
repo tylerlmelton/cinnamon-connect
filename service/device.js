@@ -253,8 +253,33 @@ var Device = class Device {
     }
 
     refreshCommands() {
-        if (this._runCommandPlugin) {
+        if (this._runCommandPlugin && this._isEnabled('runcommand')) {
             this._runCommandPlugin.sendCommandList();
+        }
+    }
+
+    onPluginChanged(pluginId) {
+        if (!this._connected || !this._paired) {
+            return;
+        }
+        if (!this._isEnabled(pluginId)) {
+            return;
+        }
+        switch (pluginId) {
+            case 'notification':
+                this._notificationPlugin.onConnected();
+                break;
+            case 'mpris':
+                this._mprisPlugin.onConnected();
+                break;
+            case 'mousepad':
+                this._mousepadPlugin.onConnected();
+                break;
+            case 'runcommand':
+                this._runCommandPlugin.onConnected();
+                break;
+            default:
+                break;
         }
     }
 
@@ -263,7 +288,7 @@ var Device = class Device {
     }
 
     _isEnabled(pluginId) {
-        return !this._config || this._config.isPluginEnabled(pluginId);
+        return !this._config || this._config.isPluginEnabled(pluginId, this._id);
     }
 
     _handlePacket(packet) {
@@ -454,12 +479,20 @@ var Device = class Device {
             log(`[${this._name}] Cannot send file: device not paired`);
             return;
         }
+        if (!this._isEnabled('share')) {
+            log(`[${this._name}] Cannot send file: File Sharing plugin is disabled for this device`);
+            return;
+        }
         this._sharePlugin.sendFile(uri);
     }
 
     SendUrl(url) {
         if (!this._paired) {
             log(`[${this._name}] Cannot send URL: device not paired`);
+            return;
+        }
+        if (!this._isEnabled('share')) {
+            log(`[${this._name}] Cannot send URL: File Sharing plugin is disabled for this device`);
             return;
         }
         this._sharePlugin.sendUrl(url);
@@ -470,6 +503,10 @@ var Device = class Device {
             log(`[${this._name}] Cannot browse files: device not paired`);
             return;
         }
+        if (!this._isEnabled('sftp')) {
+            log(`[${this._name}] Cannot browse files: Browse Phone Files plugin is disabled for this device`);
+            return;
+        }
         this._sftpPlugin.browse();
     }
 
@@ -478,12 +515,20 @@ var Device = class Device {
             log(`[${this._name}] Cannot send SMS: device not paired`);
             return;
         }
+        if (!this._isEnabled('sms')) {
+            log(`[${this._name}] Cannot send SMS: SMS & Calls plugin is disabled for this device`);
+            return;
+        }
         this._smsPlugin.sendSms(phoneNumber, message);
     }
 
     OpenSmsWindow() {
         if (!this._paired) {
             log(`[${this._name}] Cannot open SMS window: device not paired`);
+            return;
+        }
+        if (!this._isEnabled('sms')) {
+            log(`[${this._name}] Cannot open SMS window: SMS & Calls plugin is disabled for this device`);
             return;
         }
         this._smsPlugin.openWindow();

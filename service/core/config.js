@@ -31,7 +31,13 @@ var Config = class Config {
         }
     }
 
-    isPluginEnabled(pluginId) {
+    isPluginEnabled(pluginId, deviceId = null) {
+        if (deviceId && this._data.trustedDevices && this._data.trustedDevices[deviceId]) {
+            const devPlugins = this._data.trustedDevices[deviceId].enabledPlugins;
+            if (devPlugins && typeof devPlugins[pluginId] === 'boolean') {
+                return devPlugins[pluginId];
+            }
+        }
         if (!this._data.enabledPlugins) {
             return true;
         }
@@ -44,6 +50,35 @@ var Config = class Config {
         }
         this._data.enabledPlugins[pluginId] = Boolean(enabled);
         this._saveConfig();
+    }
+
+    setDevicePluginEnabled(deviceId, pluginId, enabled) {
+        if (!deviceId || !this._data.trustedDevices || !this._data.trustedDevices[deviceId]) {
+            return;
+        }
+        if (!this._data.trustedDevices[deviceId].enabledPlugins) {
+            this._data.trustedDevices[deviceId].enabledPlugins = {};
+        }
+        this._data.trustedDevices[deviceId].enabledPlugins[pluginId] = Boolean(enabled);
+        this._saveConfig();
+    }
+
+    hasDevicePluginOverrides(deviceId) {
+        if (!deviceId || !this._data.trustedDevices || !this._data.trustedDevices[deviceId]) {
+            return false;
+        }
+        const devPlugins = this._data.trustedDevices[deviceId].enabledPlugins;
+        return Boolean(devPlugins && Object.keys(devPlugins).length > 0);
+    }
+
+    resetDevicePlugins(deviceId) {
+        if (!deviceId || !this._data.trustedDevices || !this._data.trustedDevices[deviceId]) {
+            return;
+        }
+        if (this._data.trustedDevices[deviceId].enabledPlugins) {
+            delete this._data.trustedDevices[deviceId].enabledPlugins;
+            this._saveConfig();
+        }
     }
 
     get certificate() {
@@ -67,12 +102,16 @@ var Config = class Config {
             this._data.trustedDevices = {};
         }
         const existing = this._data.trustedDevices[deviceId] || {};
-        this._data.trustedDevices[deviceId] = {
+        const entry = {
             name: info.name,
             type: info.type || 'phone',
             certPem: info.certPem,
             lastIp: info.lastIp || existing.lastIp || null,
         };
+        if (existing.enabledPlugins) {
+            entry.enabledPlugins = existing.enabledPlugins;
+        }
+        this._data.trustedDevices[deviceId] = entry;
         this._saveConfig();
     }
 

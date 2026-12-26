@@ -9,6 +9,9 @@ var SERVICE_IFACE_XML = `
 <node>
   <interface name="${SERVICE_IFACE_NAME}">
     <method name="OpenSettings"/>
+    <method name="OpenDeviceSettings">
+      <arg name="deviceId" type="s" direction="in"/>
+    </method>
   </interface>
 </node>
 `;

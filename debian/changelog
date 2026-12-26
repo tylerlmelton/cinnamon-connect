@@ -1,3 +1,12 @@
+cinnamon-connect (1.2.1-1) unstable; urgency=medium
+
+  * Add per-device plugin settings with global defaults and Reset to Defaults.
+  * Add Plugin Settings shortcut to each paired device in the panel applet.
+  * Enforce per-device plugin settings across clipboard, MPRIS, notifications,
+    and D-Bus actions.
+
+ -- Tyler Melton <tylerlmelton@gmail.com>  Sat, 26 Dec 2026 16:48:00 -0600
+
 cinnamon-connect (1.1.0-1) unstable; urgency=medium
 
   * Add Debian/Ubuntu PPA packaging (debian/, Makefile, scripts/build-ppa.sh).
