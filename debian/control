@@ -1,0 +1,34 @@
+Source: cinnamon-connect
+Section: net
+Priority: optional
+Maintainer: Tyler Melton <tylerlmelton@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+Standards-Version: 4.6.2
+Homepage: https://github.com/tylerlmelton/cinnamon-connect
+Vcs-Browser: https://github.com/tylerlmelton/cinnamon-connect
+Vcs-Git: https://github.com/tylerlmelton/cinnamon-connect.git
+Rules-Requires-Root: no
+
+Package: cinnamon-connect
+Architecture: all
+Depends:
+ ${misc:Depends},
+ cinnamon,
+ cjs,
+ gir1.2-glib-2.0,
+ gir1.2-gtk-3.0,
+ nemo,
+ openssl,
+ xdotool,
+Recommends:
+ gvfs-backends,
+ zenity,
+Description: Native KDE Connect implementation for the Cinnamon desktop
+ A GSConnect-style KDE Connect daemon, Cinnamon panel applet, and Nemo
+ integration built with CJS, GLib/GIO, GTK3, and D-Bus.
+ .
+ Features include LAN discovery and TLS pairing, ping and Find My Phone,
+ battery status, two-way file sharing with Nemo right-click integration,
+ clipboard sync, phone notifications, MPRIS media control, remote input,
+ SFTP browsing via GVfs, SMS/calls, and custom Run Commands.

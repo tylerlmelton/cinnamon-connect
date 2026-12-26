@@ -1,0 +1,6 @@
+cinnamon-connect (1.1.0-1) unstable; urgency=medium
+
+  * Add Debian/Ubuntu PPA packaging (debian/, Makefile, scripts/build-ppa.sh).
+  * Bump version to 1.1.0.
+
+ -- Tyler Melton <tylerlmelton@gmail.com>  Sat, 26 Dec 2026 08:48:00 -0600

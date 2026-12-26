@@ -6,3 +6,9 @@
 *.pem
 config.json
 dist/
+debian/.debhelper/
+debian/cinnamon-connect/
+debian/files
+debian/*.debhelper.log
+debian/*.substvars
+debian/debhelper-build-stamp

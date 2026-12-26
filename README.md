@@ -36,10 +36,10 @@ Allow **UDP and TCP ports `1716–1764`** on your local network (if using UFW, F
 ## Install
 
 ### Option 1: `.deb` Package (Recommended)
-Download `cinnamon-connect_1.0.2_all.deb` from the [Releases](https://github.com/tylerlmelton/cinnamon-connect/releases) page and install it:
+Download `cinnamon-connect_1.1.0_all.deb` from the [Releases](https://github.com/tylerlmelton/cinnamon-connect/releases) page and install it:
 
 ```bash
-sudo apt install ./cinnamon-connect_1.0.2_all.deb
+sudo apt install ./cinnamon-connect_1.1.0_all.deb
 ```
 
 ### Option 2: From Source (Dev Install)
@@ -53,7 +53,25 @@ Then add **Cinnamon Connect** to your panel via **System Settings → Applets**.
 
 ### Build the `.deb` Locally
 ```bash
-./scripts/build-deb.sh 1.0.0
+./scripts/build-deb.sh 1.1.0
+```
+
+### Build & Upload to an Ubuntu PPA
+Prerequisites on the build machine: `dpkg-dev`, `dput`, and a GPG key registered with your Launchpad account (matching the maintainer email in `debian/changelog` or `DEBFULLNAME`/`DEBEMAIL`).
+
+Build signed source packages for `noble`, `resolute`, `stonking`, and `tenacious` into `dist/ppa/`:
+```bash
+./scripts/build-ppa.sh
+```
+
+Or build and upload directly to your Launchpad PPA:
+```bash
+./scripts/build-ppa.sh --upload ppa:<your-launchpad-id>/<your-ppa-name>
+```
+
+To test source package generation locally without GPG signing:
+```bash
+./scripts/build-ppa.sh --unsigned
 ```
 
 ## Uninstall

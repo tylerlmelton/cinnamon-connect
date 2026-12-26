@@ -4,7 +4,7 @@ umask 0022
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKG_NAME="cinnamon-connect"
-VERSION="${1:-1.0.0}"
+VERSION="${1:-1.1.0}"
 ARCH="all"
 DIST_DIR="${ROOT_DIR}/dist"
 STAGE_DIR="$(mktemp -d)"
