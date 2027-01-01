@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove)
+        if [ -x /usr/bin/cinnamon-connect-firewall ]; then
+            /usr/bin/cinnamon-connect-firewall remove --quiet || true
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

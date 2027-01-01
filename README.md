@@ -30,16 +30,24 @@ A native, GSConnect-style **KDE Connect** implementation for the **Cinnamon** de
 - `xdotool` (for Remote Input / Touchpad)
 - `zenity` (optional, for the applet's **Send File…** file picker)
 
-### Firewall Note
-Allow **UDP and TCP ports `1716–1764`** on your local network (if using UFW, Firewalld, or Safing Portmaster, allow incoming/LAN connections for `cjs`). Stop `kdeconnectd` or `valent` if another KDE Connect daemon is already using port `1716`.
+### Firewall (Fedora `firewalld` & Ubuntu/Debian `ufw`)
+Cinnamon Connect uses **UDP and TCP ports `1716–1764`** on your local network.
+- **Automatic setup**: Installing the `.deb` package or running `./scripts/install-dev.sh` automatically installs the `firewalld` service definition (`/usr/lib/firewalld/services/cinnamon-connect.xml`) and UFW application profile (`/etc/ufw/applications.d/cinnamon-connect`) and applies the allow rules for whichever firewall is present.
+- **Manual / re-apply**: You can manage rules anytime from **Settings → General & Plugins → Apply Firewall Rules**, or via CLI:
+  ```bash
+  sudo cinnamon-connect-firewall apply   # or ./scripts/setup-firewall.sh apply
+  sudo cinnamon-connect-firewall status
+  sudo cinnamon-connect-firewall remove
+  ```
+- If you use another firewall (such as Safing Portmaster), allow incoming/LAN connections on TCP/UDP `1716–1764` for `cjs`. Stop `kdeconnectd` or `valent` if another KDE Connect daemon is already using port `1716`.
 
 ## Install
 
 ### Option 1: `.deb` Package (Recommended)
-Download `cinnamon-connect_1.2.1_all.deb` from the [Releases](https://github.com/tylerlmelton/cinnamon-connect/releases) page and install it:
+Download `cinnamon-connect_1.3.0_all.deb` from the [Releases](https://github.com/tylerlmelton/cinnamon-connect/releases) page and install it:
 
 ```bash
-sudo apt install ./cinnamon-connect_1.2.1_all.deb
+sudo apt install ./cinnamon-connect_1.3.0_all.deb
 ```
 
 ### Option 2: From Source (Dev Install)
@@ -53,7 +61,7 @@ Then add **Cinnamon Connect** to your panel via **System Settings → Applets**.
 
 ### Build the `.deb` Locally
 ```bash
-./scripts/build-deb.sh 1.2.1
+./scripts/build-deb.sh 1.3.0
 ```
 
 ### Build & Upload to an Ubuntu PPA
@@ -72,6 +80,22 @@ Or build and upload directly to your Launchpad PPA:
 To test source package generation locally without GPG signing:
 ```bash
 ./scripts/build-ppa.sh --unsigned
+```
+
+### Build for Fedora / COPR (RPM & SRPM)
+The repository includes [cinnamon-connect.spec](cinnamon-connect.spec) and [.copr/Makefile](.copr/Makefile) for direct Fedora COPR `make_srpm` builds:
+
+1. In [Fedora COPR](https://copr.fedorainfracloud.org/), create a project and enable your target Fedora chroots.
+2. Add a new package with **SCM**:
+   - **Clone URL**: `https://github.com/tylerlmelton/cinnamon-connect.git`
+   - **Build SRPM with**: `make_srpm`
+3. Trigger a build (or enable the GitHub webhook for automatic rebuilds on push).
+
+To build an SRPM or local `.noarch.rpm` on Fedora:
+```bash
+./scripts/build-rpm.sh          # builds dist/rpm/cinnamon-connect-*.src.rpm
+./scripts/build-rpm.sh --rpm    # also builds dist/rpm/noarch/cinnamon-connect-*.noarch.rpm
+./scripts/build-rpm.sh --copr <copr-user>/cinnamon-connect
 ```
 
 ## Uninstall

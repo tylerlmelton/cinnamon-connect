@@ -1,7 +1,7 @@
 'use strict';
 
 imports.gi.versions.Gtk = '3.0';
-const { Gtk } = imports.gi;
+const { Gio, GLib, Gtk } = imports.gi;
 
 const PLUGINS = [
     { id: 'share', icon: 'document-send-symbolic', label: 'File Sharing', desc: 'Send and receive files and URLs' },
@@ -86,6 +86,20 @@ var SettingsWindow = class SettingsWindow {
         nameRow.pack_start(nameEntry, true, true, 0);
         nameRow.pack_end(saveNameBtn, false, false, 0);
         box.pack_start(nameRow, false, false, 0);
+
+        // Firewall configuration row (firewalld / ufw)
+        const fwRow = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 8 });
+        fwRow.pack_start(new Gtk.Label({ label: 'Firewall:' }), false, false, 0);
+        const fwStatusLabel = new Gtk.Label({
+            label: 'Allow TCP/UDP 1716–1764 (firewalld / UFW)',
+            xalign: 0,
+        });
+        fwStatusLabel.get_style_context().add_class('dim-label');
+        const fwBtn = new Gtk.Button({ label: 'Apply Firewall Rules' });
+        fwBtn.connect('clicked', () => this._applyFirewallRules(fwBtn, fwStatusLabel));
+        fwRow.pack_start(fwStatusLabel, true, true, 0);
+        fwRow.pack_end(fwBtn, false, false, 0);
+        box.pack_start(fwRow, false, false, 0);
 
         box.pack_start(new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL }), false, false, 4);
 
@@ -198,6 +212,66 @@ var SettingsWindow = class SettingsWindow {
         box.pack_start(scroll, true, true, 0);
 
         return box;
+    }
+
+    _findFirewallScript() {
+        const candidates = [
+            '/usr/bin/cinnamon-connect-firewall',
+            GLib.build_filenamev([
+                GLib.path_get_dirname(imports.system.programInvocationName),
+                '..',
+                'scripts',
+                'setup-firewall.sh',
+            ]),
+        ];
+        for (const path of candidates) {
+            if (GLib.file_test(path, GLib.FileTest.IS_EXECUTABLE)) {
+                return path;
+            }
+        }
+        return null;
+    }
+
+    _applyFirewallRules(button, statusLabel) {
+        const script = this._findFirewallScript();
+        if (!script) {
+            statusLabel.set_text('Firewall helper script not found.');
+            return;
+        }
+
+        const pkexec = GLib.find_program_in_path('pkexec');
+        if (!pkexec) {
+            statusLabel.set_text('pkexec not found. Run: sudo cinnamon-connect-firewall apply');
+            return;
+        }
+
+        button.set_sensitive(false);
+        statusLabel.set_text('Applying firewall rules…');
+
+        try {
+            const proc = Gio.Subprocess.new(
+                [pkexec, script, 'apply'],
+                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE
+            );
+            proc.communicate_utf8_async(null, null, (p, res) => {
+                button.set_sensitive(true);
+                try {
+                    const [, stdout, stderr] = p.communicate_utf8_finish(res);
+                    if (p.get_successful()) {
+                        const msg = (stdout || '').trim().split('\n').pop() || 'Firewall rules applied.';
+                        statusLabel.set_text(msg);
+                    } else {
+                        const err = (stderr || '').trim().split('\n').pop() || 'Cancelled or failed.';
+                        statusLabel.set_text(err);
+                    }
+                } catch (e) {
+                    statusLabel.set_text(`Failed: ${e.message}`);
+                }
+            });
+        } catch (e) {
+            button.set_sensitive(true);
+            statusLabel.set_text(`Failed to launch pkexec: ${e.message}`);
+        }
     }
 
     _refreshDeviceList(targetDeviceId = '') {

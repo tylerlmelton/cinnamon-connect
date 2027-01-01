@@ -4,7 +4,7 @@ umask 0022
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKG_NAME="cinnamon-connect"
-VERSION="${1:-1.2.1}"
+VERSION="${1:-1.3.0}"
 ARCH="all"
 DIST_DIR="${ROOT_DIR}/dist"
 STAGE_DIR="$(mktemp -d)"
@@ -22,6 +22,8 @@ mkdir -p "${STAGE_DIR}/usr/share/nemo/actions"
 mkdir -p "${STAGE_DIR}/usr/share/dbus-1/services"
 mkdir -p "${STAGE_DIR}/usr/lib/systemd/user"
 mkdir -p "${STAGE_DIR}/etc/xdg/autostart"
+mkdir -p "${STAGE_DIR}/usr/lib/firewalld/services"
+mkdir -p "${STAGE_DIR}/etc/ufw/applications.d"
 
 # 1. Service daemon & plugins
 cp -r "${ROOT_DIR}/service" "${STAGE_DIR}/usr/share/cinnamon-connect/"
@@ -55,7 +57,17 @@ sed "s|@DAEMON_PATH@|/usr/share/cinnamon-connect/service/daemon.js|g" \
     "${ROOT_DIR}/data/cinnamon-connect.desktop.in" \
     > "${STAGE_DIR}/etc/xdg/autostart/cinnamon-connect.desktop"
 
-# 8. Debian control file
+# 8. Firewall profiles (firewalld & ufw) and helper script
+cp "${ROOT_DIR}/data/cinnamon-connect.xml" \
+    "${STAGE_DIR}/usr/lib/firewalld/services/cinnamon-connect.xml"
+chmod 0644 "${STAGE_DIR}/usr/lib/firewalld/services/cinnamon-connect.xml"
+cp "${ROOT_DIR}/data/cinnamon-connect.ufw" \
+    "${STAGE_DIR}/etc/ufw/applications.d/cinnamon-connect"
+chmod 0644 "${STAGE_DIR}/etc/ufw/applications.d/cinnamon-connect"
+cp "${ROOT_DIR}/scripts/setup-firewall.sh" "${STAGE_DIR}/usr/bin/cinnamon-connect-firewall"
+chmod 0755 "${STAGE_DIR}/usr/bin/cinnamon-connect-firewall"
+
+# 9. Debian control & maintainer scripts
 cat > "${STAGE_DIR}/DEBIAN/control" <<EOF
 Package: ${PKG_NAME}
 Version: ${VERSION}
@@ -70,7 +82,10 @@ Description: Native KDE Connect implementation for the Cinnamon desktop
  integration built with CJS, GLib/GIO, GTK3, and D-Bus.
 EOF
 
-chmod 0755 "${STAGE_DIR}/DEBIAN"
+sed '/^#DEBHELPER#/d' "${ROOT_DIR}/debian/postinst" > "${STAGE_DIR}/DEBIAN/postinst"
+sed '/^#DEBHELPER#/d' "${ROOT_DIR}/debian/prerm" > "${STAGE_DIR}/DEBIAN/prerm"
+
+chmod 0755 "${STAGE_DIR}/DEBIAN" "${STAGE_DIR}/DEBIAN/postinst" "${STAGE_DIR}/DEBIAN/prerm"
 chmod 0644 "${STAGE_DIR}/DEBIAN/control"
 
 dpkg-deb --build --root-owner-group "${STAGE_DIR}" "${DEB_PATH}"

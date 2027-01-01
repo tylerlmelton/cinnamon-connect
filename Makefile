@@ -13,9 +13,12 @@ NEMO_ACTION_DIR := $(DATADIR)/nemo/actions
 DBUS_SERVICE_DIR := $(DATADIR)/dbus-1/services
 SYSTEMD_USER_DIR := $(LIBDIR)/systemd/user
 AUTOSTART_DIR := $(SYSCONFDIR)/xdg/autostart
+FIREWALLD_SERVICE_DIR := $(LIBDIR)/firewalld/services
+UFW_APP_DIR := $(SYSCONFDIR)/ufw/applications.d
 
 DAEMON_PATH := $(APP_DIR)/service/daemon.js
 SEND_SCRIPT := $(BINDIR)/cinnamon-connect-send
+FIREWALL_SCRIPT := $(BINDIR)/cinnamon-connect-firewall
 
 .PHONY: all install uninstall clean
 
@@ -69,14 +72,26 @@ install:
 		> "$(DESTDIR)$(AUTOSTART_DIR)/cinnamon-connect.desktop"
 	chmod 0644 "$(DESTDIR)$(AUTOSTART_DIR)/cinnamon-connect.desktop"
 
+	# 8. Firewall profiles (firewalld & ufw) and helper script
+	install -d "$(DESTDIR)$(FIREWALLD_SERVICE_DIR)"
+	install -m 0644 data/cinnamon-connect.xml \
+		"$(DESTDIR)$(FIREWALLD_SERVICE_DIR)/cinnamon-connect.xml"
+	install -d "$(DESTDIR)$(UFW_APP_DIR)"
+	install -m 0644 data/cinnamon-connect.ufw \
+		"$(DESTDIR)$(UFW_APP_DIR)/cinnamon-connect"
+	install -m 0755 scripts/setup-firewall.sh "$(DESTDIR)$(FIREWALL_SCRIPT)"
+
 uninstall:
 	rm -rf "$(DESTDIR)$(APP_DIR)"
 	rm -rf "$(DESTDIR)$(APPLET_DIR)"
 	rm -f "$(DESTDIR)$(SEND_SCRIPT)"
+	rm -f "$(DESTDIR)$(FIREWALL_SCRIPT)"
 	rm -f "$(DESTDIR)$(NEMO_ACTION_DIR)/cinnamon-connect-send.nemo_action"
 	rm -f "$(DESTDIR)$(DBUS_SERVICE_DIR)/org.cinnamon.Connect.service"
 	rm -f "$(DESTDIR)$(SYSTEMD_USER_DIR)/cinnamon-connect.service"
 	rm -f "$(DESTDIR)$(AUTOSTART_DIR)/cinnamon-connect.desktop"
+	rm -f "$(DESTDIR)$(FIREWALLD_SERVICE_DIR)/cinnamon-connect.xml"
+	rm -f "$(DESTDIR)$(UFW_APP_DIR)/cinnamon-connect"
 
 clean:
 	@true

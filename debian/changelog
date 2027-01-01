@@ -1,3 +1,12 @@
+cinnamon-connect (1.3.0-1) unstable; urgency=medium
+
+  * Add automatic firewalld (Fedora) and ufw (Ubuntu/Debian) firewall rules
+    and cinnamon-connect-firewall helper script + Settings UI button.
+  * Add Fedora COPR RPM packaging (cinnamon-connect.spec, .copr/Makefile,
+    scripts/build-rpm.sh).
+
+ -- Tyler Melton <tylerlmelton@gmail.com>  Fri, 01 Jan 2027 15:37:00 -0600
+
 cinnamon-connect (1.2.1-1) unstable; urgency=medium
 
   * Add per-device plugin settings with global defaults and Reset to Defaults.

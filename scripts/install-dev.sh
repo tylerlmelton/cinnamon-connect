@@ -9,7 +9,16 @@ NEMO_ACTIONS_DIR="${HOME}/.local/share/nemo/actions"
 SYSTEMD_USER_DIR="${HOME}/.config/systemd/user"
 AUTOSTART_DIR="${HOME}/.config/autostart"
 
-chmod +x "${ROOT_DIR}/service/daemon.js" "${ROOT_DIR}/scripts/send-to-device.js"
+CONFIGURE_FIREWALL=1
+for arg in "$@"; do
+    case "${arg}" in
+        --no-firewall)
+            CONFIGURE_FIREWALL=0
+            ;;
+    esac
+done
+
+chmod +x "${ROOT_DIR}/service/daemon.js" "${ROOT_DIR}/scripts/send-to-device.js" "${ROOT_DIR}/scripts/setup-firewall.sh"
 
 # 1. Symlink Cinnamon Applet
 mkdir -p "$(dirname "${APPLET_DEST}")"
@@ -48,6 +57,18 @@ if command -v systemctl >/dev/null 2>&1; then
     systemctl --user daemon-reload
     systemctl --user enable --now cinnamon-connect.service
     echo "Enabled and started cinnamon-connect.service"
+fi
+
+# 6. Configure firewall rules (firewalld on Fedora, ufw on Ubuntu/Debian)
+if [[ "${CONFIGURE_FIREWALL}" -eq 1 ]]; then
+    if command -v firewall-cmd >/dev/null 2>&1 || command -v ufw >/dev/null 2>&1; then
+        echo ""
+        echo "Configuring firewall rules (TCP/UDP 1716-1764)..."
+        if ! "${ROOT_DIR}/scripts/setup-firewall.sh" apply; then
+            echo "Skipped automatic firewall setup. You can run it later with:"
+            echo "  sudo ${ROOT_DIR}/scripts/setup-firewall.sh apply"
+        fi
+    fi
 fi
 
 echo ""

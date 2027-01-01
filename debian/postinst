@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        if [ -x /usr/bin/cinnamon-connect-firewall ]; then
+            /usr/bin/cinnamon-connect-firewall apply --quiet || true
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

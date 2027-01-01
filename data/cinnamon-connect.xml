@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Cinnamon Connect</short>
+  <description>Cinnamon Connect (KDE Connect protocol) allows connecting mobile devices to the Cinnamon desktop over the local network.</description>
+  <port protocol="udp" port="1716-1764"/>
+  <port protocol="tcp" port="1716-1764"/>
+</service>
